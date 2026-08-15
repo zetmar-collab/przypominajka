@@ -1,0 +1,14 @@
+# Wyniki kompilacji
+bin/
+obj/
+dist/
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.user
+*.suo
+
+# Windows
+Thumbs.db
+desktop.ini

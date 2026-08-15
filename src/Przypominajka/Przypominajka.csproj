@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <AssemblyName>Przypominajka</AssemblyName>
+    <RootNamespace>Przypominajka</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>Przypominajka</Product>
+    <Company>Przypominajka</Company>
+    <AssemblyTitle>Przypominajka - imieniny, urodziny, rocznice</AssemblyTitle>
+    <SatelliteResourceLanguages>pl</SatelliteResourceLanguages>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\data\imieniny.json" LogicalName="Przypominajka.imieniny.json" />
+    <EmbeddedResource Include="..\..\data\swieta.json" LogicalName="Przypominajka.swieta.json" />
+  </ItemGroup>
+
+</Project>
