@@ -1,4 +1,7 @@
-# Przypominajka
+# Imieniny i Rocznice
+
+> Wcześniej „Przypominajka” — nazwa w Microsoft Store to **Imieniny i Rocznice**
+> (nazwa `Przypominajka` była już zarezerwowana). Nazwa repozytorium została bez zmian.
 
 Aplikacja na Windows, która przypomina o **imieninach, urodzinach, rocznicach i świętach nietypowych**.
 Siedzi w zasobniku systemowym (tray), startuje z Windows, cyklicznie wyświetla komunikat
@@ -108,6 +111,63 @@ dotnet publish src/Przypominajka/Przypominajka.csproj -c Release -r win-x64 --se
 ```
 
 Ikona (`src/Przypominajka/app.ico`) jest generowana przez `python tools/make_icon.py`.
+
+---
+
+## Pakiet MSIX (Microsoft Store)
+
+```powershell
+pwsh tools/build_msix.ps1 -Wersja 1.0.0.0
+```
+
+Wynik: `dist\ImieninyiRocznice_1.0.0.0_x64.msix` (~69 MB). Wymaga .NET 8 SDK i Windows 10/11 SDK
+(`makeappx.exe`). Skrypt publikuje aplikację, dokłada grafiki i manifest, wstrzykuje numer wersji
+i pakuje całość.
+
+**Pakiet jest celowo niepodpisany** — do Partner Center wysyła się go w takiej postaci,
+Microsoft podpisuje go własnym certyfikatem przy publikacji.
+
+Tożsamość pakietu (musi zgadzać się z rezerwacją w Partner Center):
+
+| Pole | Wartość |
+|---|---|
+| `Package/Identity/Name` | `MarekZettel-zetmar.ImieninyiRocznice` |
+| `Package/Identity/Publisher` | `CN=15A53D32-C868-48EE-B700-5DBB5449CA1B` |
+| `Package/Properties/PublisherDisplayName` | `Marek Zettel - zetmar` |
+| Nazwa wyświetlana | Imieniny i Rocznice |
+| Architektura | x64 |
+| Minimalna wersja Windows | 10.0.17763 (1809) |
+
+Kolejne wydania: `-Wersja 1.0.1.0` — ostatni człon musi być zerem, tego wymaga Store.
+
+### Test instalacji lokalnie
+
+```powershell
+pwsh tools/build_msix.ps1 -Wersja 1.0.0.0 -Podpisz
+```
+
+Tworzy certyfikat testowy i podpisuje nim pakiet. Żeby Windows pozwolił zainstalować taki pakiet,
+trzeba dodać ten certyfikat do **Certyfikaty komputera lokalnego → Zaufane osoby** (wymaga
+uprawnień administratora). Do Store wysyłaj pakiet zbudowany **bez** `-Podpisz`.
+
+### Grafiki
+
+`packaging/Assets/` — 52 pliki PNG (kafelki 44/71/150/310, wide, StoreLogo, splash, w skalach
+100–400% oraz ikony targetsize 16–256 w wersji z podkładką i bez). Generowane skryptem:
+
+```bash
+python tools/make_store_assets.py
+```
+
+### Autostart w wersji ze Sklepu
+
+MSIX izoluje zapisy do rejestru, więc wpis w `HKCU\...\Run` **nie zadziała**. Wersja pakietowana
+używa `windows.startupTask` z manifestu i WinRT-owego API `StartupTask`; wersja przenośna
+dalej korzysta z rejestru. Aplikacja sama wykrywa, w którym trybie działa
+(`GetCurrentPackageFullName`), i pokazuje to w oknie „O programie”.
+
+Jeśli użytkownik wyłączy autostart w Menedżerze zadań, Windows nie pozwala włączyć go z powrotem
+programowo — aplikacja wykrywa ten stan (`DisabledByUser`) i mówi, gdzie go włączyć ręcznie.
 
 ---
 

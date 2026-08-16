@@ -115,7 +115,8 @@ public class OknoUstawien : Form
         // --- system ---
         Controls.Add(Sekcja("System", ref y));
         _autostart.Text = "Uruchamiaj razem z Windows";
-        _autostart.Checked = u.StartZSystemem;
+        // stan czytamy z systemu - uzytkownik mogl go zmienic w Menedzerze zadan
+        _autostart.Checked = Autostart.Wlaczony() || (!Autostart.WPakiecie && u.StartZSystemem);
         _autostart.SetBounds(20, y, 320, 22);
         Controls.Add(_autostart);
         y += 36;
@@ -226,7 +227,16 @@ public class OknoUstawien : Form
         _u.Popraw();
 
         Magazyn.Zapisz("ustawienia.json", _u);
-        Autostart.Ustaw(_u.StartZSystemem);
+
+        var wynikAutostartu = Autostart.Ustaw(_u.StartZSystemem);
+        var komunikat = Autostart.Komunikat(wynikAutostartu);
+        if (_u.StartZSystemem && komunikat != null)
+        {
+            MessageBox.Show(this, komunikat, "Autostart", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            _u.StartZSystemem = Autostart.Wlaczony();
+            Magazyn.Zapisz("ustawienia.json", _u);
+        }
+
         Zapisano?.Invoke(this, EventArgs.Empty);
         Close();
     }

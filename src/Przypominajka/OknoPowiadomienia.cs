@@ -76,7 +76,7 @@ public class OknoPowiadomienia : Form
 
         var tytul = new Label
         {
-            Text = "Przypominajka",
+            Text = App.Nazwa,
             Font = new Font("Segoe UI Semibold", 11f),
             ForeColor = _m.AkcentTekst,
             BackColor = Color.Transparent,

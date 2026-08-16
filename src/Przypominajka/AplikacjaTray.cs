@@ -58,7 +58,7 @@ public class AplikacjaTray : ApplicationContext
     {
         _tray.Icon = Ikony.Aplikacji;
         _tray.Visible = true;
-        _tray.Text = "Przypominajka";
+        _tray.Text = App.Nazwa;
         _tray.DoubleClick += (_, _) => PokazTeraz(reczne: true);
 
         var menu = new ContextMenuStrip { Font = new Font("Segoe UI", 9.5f) };
@@ -93,7 +93,7 @@ public class AplikacjaTray : ApplicationContext
 
     private static string SkrocTooltip(string s)
     {
-        var t = "Przypominajka — " + s;
+        var t = App.Nazwa + " — " + s;
         return t.Length > 62 ? t[..59] + "…" : t;
     }
 
@@ -163,7 +163,7 @@ public class AplikacjaTray : ApplicationContext
             {
                 _stan.WyciszoneDzis = true;
                 ZapiszStan();
-                _tray.ShowBalloonTip(3000, "Przypominajka",
+                _tray.ShowBalloonTip(3000, App.Nazwa,
                     "Nie pokażę już nic do końca dnia. Jutro wracam.", ToolTipIcon.Info);
             }
             _okno = null;
@@ -221,10 +221,12 @@ public class AplikacjaTray : ApplicationContext
     private void OProgramie()
     {
         MessageBox.Show(
-            "Przypominajka 1.0\n\n" +
+            $"{App.Nazwa} {App.Wersja}\n" +
+            $"{App.Wydawca}\n\n" +
             "Przypomina o imieninach, urodzinach, rocznicach i świętach nietypowych.\n\n" +
             $"Baza: {Kalendarz.DniImienin} dni imienin, {Kalendarz.DniSwiat} dni ze świętami nietypowymi.\n" +
             "Źródło danych: kalbi.pl (kalendarz imienin, kalendarz świąt nietypowych).\n\n" +
+            $"Wersja: {(Autostart.WPakiecie ? "Microsoft Store (MSIX)" : "przenośna")}\n" +
             $"Ustawienia i dane: {Magazyn.Katalog}",
             "O programie", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }

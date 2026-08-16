@@ -13,8 +13,8 @@ internal static class Program
         _mutex = new Mutex(true, @"Local\Przypominajka.SingleInstance", out bool pierwsza);
         if (!pierwsza)
         {
-            MessageBox.Show("Przypominajka już działa — sprawdź ikonę w zasobniku systemowym.",
-                "Przypominajka", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(App.Nazwa + " już działa — sprawdź ikonę w zasobniku systemowym.",
+                App.Nazwa, MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
@@ -51,6 +51,6 @@ internal static class Program
         catch { }
 
         MessageBox.Show("Wystąpił nieoczekiwany błąd. Szczegóły zapisano w bledy.log.\n\n" + ex?.Message,
-            "Przypominajka", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            App.Nazwa, MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 }

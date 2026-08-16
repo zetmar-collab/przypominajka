@@ -2,6 +2,12 @@
 bin/
 obj/
 dist/
+build/
+
+# Certyfikaty - nigdy do repozytorium
+*.pfx
+*.cer
+*.snk
 
 # Visual Studio / Rider
 .vs/

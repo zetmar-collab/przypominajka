@@ -29,10 +29,29 @@ def draw(size):
         return True
 
     head = y0 + max(3, s // 4)
+    maska = [[inside(x, y) for x in range(s)] for y in range(s)]
     for y in range(s):
         for x in range(s):
-            if inside(x, y):
+            if maska[y][x]:
                 px[y][x] = (*(ACCENT if y <= head else WHITE), 255)
+
+    # obrys - bez niego biały korpus kalendarza znika na białym tle kafelka Store
+    t = max(1, s // 22)
+    for y in range(s):
+        for x in range(s):
+            if not maska[y][x]:
+                continue
+            brzeg = False
+            for dy in range(-t, t + 1):
+                for dx in range(-t, t + 1):
+                    ny, nx = y + dy, x + dx
+                    if not (0 <= ny < s and 0 <= nx < s) or not maska[ny][nx]:
+                        brzeg = True
+                        break
+                if brzeg:
+                    break
+            if brzeg:
+                px[y][x] = (*ACCENT_D, 255)
 
     # kolczyki kalendarza
     for cx in (x0 + (x1 - x0) // 3, x0 + 2 * (x1 - x0) // 3):
