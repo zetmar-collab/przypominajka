@@ -13,8 +13,14 @@ internal static class Program
         _mutex = new Mutex(true, @"Local\Przypominajka.SingleInstance", out bool pierwsza);
         if (!pierwsza)
         {
-            MessageBox.Show(App.Nazwa + " już działa — sprawdź ikonę w zasobniku systemowym.",
-                App.Nazwa, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            // Cicho konczymy. Komunikat bylby uciazliwy przy logowaniu, gdy autostart
+            // odpali sie dwutorowo (wersja przenosna z rejestru + pakiet MSIX ze StartupTask).
+            // Wyjatek: uruchomienie recznie z konkretnym oknem - wtedy warto powiedziec, co sie stalo.
+            if (args.Contains("--kalendarz") || args.Contains("--ustawienia"))
+            {
+                MessageBox.Show(App.Nazwa + " już działa — sprawdź ikonę w zasobniku systemowym.",
+                    App.Nazwa, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
             return;
         }
 
