@@ -79,23 +79,48 @@ Write-Host "Pakowanie MSIX..."
 & $makeappx pack /d $staging /p $msix /o
 if ($LASTEXITCODE -ne 0) { throw "makeappx zwrocil blad $LASTEXITCODE" }
 
+$mb = [math]::Round((Get-Item $msix).Length / 1MB, 1)
+Write-Host ""
+Write-Host "GOTOWE (do Microsoft Store, niepodpisany): $msix  ($mb MB)"
+
 # --- 4. opcjonalny podpis testowy ---
+# Podpisany testowo pakiet to OSOBNY plik - pakiet dla Store musi zostac niepodpisany,
+# inaczej Partner Center go odrzuci.
 if ($Podpisz) {
     $subject = $xml.Package.Identity.Publisher
-    Write-Host "Podpisywanie certyfikatem testowym ($subject)..."
+    $msixTest = [IO.Path]::ChangeExtension($msix, $null).TrimEnd('.') + "_TEST.msix"
+    $cer = Join-Path $dist "ImieninyiRocznice_TEST.cer"
+
+    Write-Host ""
+    Write-Host "Przygotowanie kopii testowej..."
+    Copy-Item $msix $msixTest -Force
+
     $cert = Get-ChildItem Cert:\CurrentUser\My | Where-Object { $_.Subject -eq $subject } | Select-Object -First 1
     if (-not $cert) {
+        Write-Host "Tworzenie certyfikatu testowego ($subject)..."
         $cert = New-SelfSignedCertificate -Type Custom -Subject $subject `
             -KeyUsage DigitalSignature -FriendlyName "Imieniny i Rocznice (test)" `
             -CertStoreLocation "Cert:\CurrentUser\My" `
+            -NotAfter (Get-Date).AddYears(1) `
             -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
     }
-    & $signtool sign /fd SHA256 /sha1 $cert.Thumbprint $msix
-    if ($LASTEXITCODE -ne 0) { throw "signtool zwrocil blad $LASTEXITCODE" }
-    Write-Host "UWAGA: instalacja podpisanego testowo pakietu wymaga zaufania temu certyfikatowi"
-    Write-Host "       (Certyfikaty komputera lokalnego -> Zaufane osoby). Do Store wyslij pakiet BEZ -Podpisz."
-}
+    else {
+        Write-Host "Uzywam istniejacego certyfikatu testowego ($($cert.Thumbprint))."
+    }
 
-$mb = [math]::Round((Get-Item $msix).Length / 1MB, 1)
-Write-Host ""
-Write-Host "GOTOWE: $msix  ($mb MB)"
+    & $signtool sign /fd SHA256 /sha1 $cert.Thumbprint $msixTest
+    if ($LASTEXITCODE -ne 0) { throw "signtool zwrocil blad $LASTEXITCODE" }
+
+    Export-Certificate -Cert $cert -FilePath $cer -Force | Out-Null
+
+    Write-Host ""
+    Write-Host "PAKIET TESTOWY: $msixTest"
+    Write-Host "CERTYFIKAT:     $cer"
+    Write-Host ""
+    Write-Host "Zeby go zainstalowac, w PowerShellu URUCHOMIONYM JAKO ADMINISTRATOR:"
+    Write-Host "  Import-Certificate -FilePath `"$cer`" -CertStoreLocation Cert:\LocalMachine\TrustedPeople"
+    Write-Host "  Add-AppxPackage `"$msixTest`""
+    Write-Host ""
+    Write-Host "Po tescie warto usunac zaufanie:"
+    Write-Host "  Get-ChildItem Cert:\LocalMachine\TrustedPeople | Where-Object Subject -eq '$subject' | Remove-Item"
+}

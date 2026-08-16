@@ -146,9 +146,30 @@ Kolejne wydania: `-Wersja 1.0.1.0` — ostatni człon musi być zerem, tego wyma
 pwsh tools/build_msix.ps1 -Wersja 1.0.0.0 -Podpisz
 ```
 
-Tworzy certyfikat testowy i podpisuje nim pakiet. Żeby Windows pozwolił zainstalować taki pakiet,
-trzeba dodać ten certyfikat do **Certyfikaty komputera lokalnego → Zaufane osoby** (wymaga
-uprawnień administratora). Do Store wysyłaj pakiet zbudowany **bez** `-Podpisz`.
+Powstają wtedy **dwa osobne pliki** — pakiet dla Store zostaje niepodpisany:
+
+| Plik | Do czego |
+|---|---|
+| `ImieninyiRocznice_1.0.0.0_x64.msix` | Partner Center (niepodpisany) |
+| `ImieninyiRocznice_1.0.0.0_x64_TEST.msix` | test na własnym komputerze (podpisany) |
+| `ImieninyiRocznice_TEST.cer` | certyfikat do zaufania przed testem |
+
+Instalacja pakietu testowego wymaga zaufania certyfikatowi — PowerShell **jako administrator**:
+
+```powershell
+Import-Certificate -FilePath dist\ImieninyiRocznice_TEST.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople
+Add-AppxPackage dist\ImieninyiRocznice_1.0.0.0_x64_TEST.msix
+```
+
+Po teście warto cofnąć zaufanie i odinstalować:
+
+```powershell
+Get-AppxPackage MarekZettel-zetmar.ImieninyiRocznice | Remove-AppxPackage
+Get-ChildItem Cert:\LocalMachine\TrustedPeople | Where-Object Subject -eq 'CN=15A53D32-C868-48EE-B700-5DBB5449CA1B' | Remove-Item
+```
+
+Alternatywa bez certyfikatu: włącz **Tryb dewelopera** i zarejestruj aplikację z luźnych plików —
+`Add-AppxPackage -Register build\msix\AppxManifest.xml`.
 
 ### Grafiki
 
