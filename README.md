@@ -3,6 +3,8 @@
 > Wcześniej „Przypominajka” — nazwa w Microsoft Store to **Imieniny i Rocznice**
 > (nazwa `Przypominajka` była już zarezerwowana). Nazwa repozytorium została bez zmian.
 
+**[Pobierz z Microsoft Store](https://apps.microsoft.com/detail/9N6ZWCC0MV87)** — instalacja jednym kliknięciem i automatyczne aktualizacje.
+
 Aplikacja na Windows, która przypomina o **imieninach, urodzinach, rocznicach i świętach nietypowych**.
 Siedzi w zasobniku systemowym (tray), startuje z Windows, cyklicznie wyświetla komunikat
 o tym, co przypada na dany dzień — aż do kliknięcia **„Nie pokazuj więcej dziś”**.
